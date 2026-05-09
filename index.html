@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Metrang Coffee Kazakhstan · мобильный дашборд</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --coffee: #3c1a00;
+      --coffee-2: #6b3b17;
+      --gold: #c8a96e;
+      --green: #1f7a4d;
+      --blue: #1b4d89;
+      --red: #b91c1c;
+      --ink: #17120d;
+      --muted: #6f6255;
+      --paper: #fffaf2;
+      --line: #e5d8c5;
+      --soft: #f5ecdc;
+      --white: #fff;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      letter-spacing: 0;
+    }
+    .phone {
+      max-width: 460px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--paper);
+      padding: 16px 14px 92px;
+    }
+    header {
+      padding: 8px 2px 14px;
+    }
+    .kicker {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      color: var(--coffee);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+    }
+    h1 {
+      margin: 10px 0 8px;
+      font-size: 31px;
+      line-height: 1.04;
+      color: var(--coffee);
+      letter-spacing: 0;
+    }
+    .lead {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.45;
+    }
+    .summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 18px 0;
+    }
+    .metric, .panel, .phase, .risk, .step, .source {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(60, 26, 0, 0.06);
+    }
+    .metric {
+      padding: 13px 12px;
+      min-height: 108px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .metric small {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.25;
+    }
+    .metric strong {
+      display: block;
+      margin-top: 8px;
+      color: var(--coffee);
+      font-size: 25px;
+      line-height: 1.05;
+    }
+    .metric.wide { grid-column: 1 / -1; min-height: auto; }
+    .metric .good { color: var(--green); }
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      margin: 0 -14px 12px;
+      padding: 8px 14px;
+      background: rgba(255, 250, 242, 0.96);
+      backdrop-filter: blur(10px);
+      overflow-x: auto;
+      white-space: nowrap;
+      border-top: 1px solid rgba(229,216,197,0.5);
+      border-bottom: 1px solid rgba(229,216,197,0.8);
+    }
+    nav a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      margin-right: 7px;
+      padding: 0 14px;
+      border-radius: 8px;
+      background: var(--coffee);
+      color: var(--white);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    section { padding: 12px 0 8px; }
+    h2 {
+      margin: 6px 2px 12px;
+      color: var(--coffee);
+      font-size: 22px;
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+    h3 {
+      margin: 2px 0 0;
+      color: var(--coffee);
+      font-size: 17px;
+      line-height: 1.2;
+    }
+    .panel {
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .panel p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      line-height: 1.45;
+      font-size: 15px;
+    }
+    .callout {
+      border-left: 5px solid var(--green);
+      background: #f3fbf5;
+    }
+    .warning {
+      border-left: 5px solid var(--red);
+      background: #fff5f4;
+    }
+    .chart {
+      height: 156px;
+      padding: 10px 8px 26px;
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: linear-gradient(180deg, #fffdf9 0%, #f6edde 100%);
+      overflow: hidden;
+    }
+    .barSlot {
+      min-width: 10px;
+      flex: 1;
+      height: 128px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      position: relative;
+    }
+    .bar {
+      width: 100%;
+      max-width: 11px;
+      border-radius: 4px 4px 0 0;
+      background: var(--coffee);
+    }
+    .sales .bar { background: var(--green); }
+    .barSlot span {
+      position: absolute;
+      bottom: -19px;
+      font-size: 9px;
+      color: var(--muted);
+    }
+    .legend {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .legend b { color: var(--coffee); }
+    .phase {
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .phase strong {
+      display: block;
+      margin: 10px 0 6px;
+      color: var(--blue);
+      font-size: 28px;
+      line-height: 1;
+    }
+    .phase p {
+      margin: 0 0 6px;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+    .phase small, .eyebrow {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    .eyebrow {
+      display: inline-block;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: var(--green);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 8px;
+      background: var(--white);
+      border: 1px solid var(--line);
+    }
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      font-size: 13px;
+      vertical-align: top;
+    }
+    th {
+      background: var(--soft);
+      color: var(--coffee);
+      font-weight: 800;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .steps {
+      display: grid;
+      gap: 10px;
+    }
+    .step {
+      padding: 12px;
+      border-left: 5px solid var(--gold);
+    }
+    .step strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--coffee);
+    }
+    .step span {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .risk {
+      padding: 12px;
+      margin-bottom: 10px;
+      border-left: 5px solid var(--red);
+    }
+    .risk strong { color: var(--coffee); }
+    .risk p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .source {
+      padding: 11px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+    .source a {
+      color: var(--blue);
+      font-weight: 700;
+      word-break: break-word;
+    }
+    footer {
+      margin-top: 18px;
+      padding: 18px 4px 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    @media (min-width: 700px) {
+      body { background: #eadfcb; }
+      .phone { min-height: auto; margin: 28px auto; border-radius: 24px; box-shadow: 0 24px 60px rgba(60,26,0,0.18); }
+    }
+  </style>
+</head>
+<body>
+  <main class="phone">
+    <header>
+      <div class="kicker"><span class="dot"></span> Metrang Coffee · Kazakhstan</div>
+      <h1>План запуска кофе в Казахстане</h1>
+      <p class="lead">Мобильный дашборд по деньгам, кэш-флоу, компании, договорам и стратегии роста: Алматы → Астана → Шымкент → другие города.</p>
+    </header>
+
+    <nav aria-label="Разделы">
+      <a href="#overview">Обзор</a>
+      <a href="#money">Деньги</a>
+      <a href="#growth">Рост</a>
+      <a href="#company">Компания</a>
+      <a href="#risks">Риски</a>
+    </nav>
+
+    <section id="overview">
+      <h2>Главный вывод</h2>
+      <div class="panel callout">
+        <strong>Деньги лучше заводить траншами, не одной суммой.</strong>
+        <p>Базовый план требует 221,6 млн ₸ за 24 месяца. До конца первых 12 месяцев, когда Алматы еще разгоняется и готовится вход в Астану, нужно 158,3 млн ₸.</p>
+      </div>
+      <div class="summary">
+        <div class="metric"><small>Стартовый пилот 1т</small><strong>12,5 млн ₸</strong></div>
+        <div class="metric"><small>До пилота Magnum 5т</small><strong>47,6 млн ₸</strong></div>
+        <div class="metric"><small>Продажи 24м без НДС</small><strong>955,4 млн ₸</strong></div>
+        <div class="metric"><small>EBITDA 24м</small><strong class="good">117,8 млн ₸</strong></div>
+        <div class="metric wide"><small>Юридическая база</small><strong>ТОО + НДС</strong><small>ТОО подписывает импорт, Magnum, 3PL, торговых представителей и B2B-договоры.</small></div>
+      </div>
+      <div class="panel">
+        <strong>Логика каналов</strong>
+        <p>Magnum в этой стратегии работает как витрина и доверие на полке. Основная прибыль должна идти через магазины у дома, кафе, рестораны, офисы и субдистрибьюторов.</p>
+      </div>
+    </section>
+
+    <section id="money">
+      <h2>Когда вносить деньги</h2>
+      <article class="phase">
+    <div>
+      <span class="eyebrow">M1-M2 / май-июнь 2026</span>
+      <h3>1. Запуск и 1 тонна</h3>
+    </div>
+    <strong>12,5 млн ₸</strong>
+    <p>Внести до подписания первого PO и запуска ТОО.</p>
+    <small>ТОО, НДС, 50/50 поставщику, брокер, первая логистика, склад, базовая команда продаж.</small>
+  </article><article class="phase">
+    <div>
+      <span class="eyebrow">M3-M5 / июль-сентябрь 2026</span>
+      <h3>2. 5 тонн под пилот Magnum</h3>
+    </div>
+    <strong>35,1 млн ₸</strong>
+    <p>Держать транш до оплаты баланса и листинга.</p>
+    <small>5т, пилот в топовых филиалах Алматы, полка как маркетинг, запуск B2B-продаж.</small>
+  </article><article class="phase">
+    <div>
+      <span class="eyebrow">M6-M10 / октябрь 2026-февраль 2027</span>
+      <h3>3. Алматы: reorder и масштаб</h3>
+    </div>
+    <strong>66,3 млн ₸</strong>
+    <p>Вносить только под подтвержденный sell-out и повторные заказы.</p>
+    <small>10т партия, мерчандайзинг, КАМ, расширение магазинов у дома и кафе.</small>
+  </article><article class="phase">
+    <div>
+      <span class="eyebrow">M11-M16 / март-август 2027</span>
+      <h3>4. Астана и Шымкент</h3>
+    </div>
+    <strong>93,2 млн ₸</strong>
+    <p>Открывать города после стабильных KPI Алматы.</p>
+    <small>15-20т партии, субдистрибьюторы, дебиторка, импортный НДС, локальный запуск.</small>
+  </article><article class="phase">
+    <div>
+      <span class="eyebrow">M17-M24 / сентябрь 2027-апрель 2028</span>
+      <h3>5. Национальный ритм</h3>
+    </div>
+    <strong>14,4 млн ₸</strong>
+    <p>Докладывать только если рост идет по плану.</p>
+    <small>FCL/крупные повторы, контроль склада и дебиторки; часть оборота уже финансируется продажами.</small>
+  </article>
+      <div class="panel">
+        <strong>График траншей по месяцам</strong>
+        <div class="chart" aria-label="График траншей"><div class="barSlot" title="M1 · май 2026 · 6 329 тыс. ₸">
+      <div class="bar" style="height:15px"></div>
+      <span>1</span>
+    </div><div class="barSlot" title="M2 · июнь 2026 · 6 198 тыс. ₸">
+      <div class="bar" style="height:15px"></div>
+      <span>2</span>
+    </div><div class="barSlot" title="M3 · июль 2026 · 14 402 тыс. ₸">
+      <div class="bar" style="height:35px"></div>
+      <span>3</span>
+    </div><div class="barSlot" title="M4 · авг 2026 · 20 687 тыс. ₸">
+      <div class="bar" style="height:50px"></div>
+      <span>4</span>
+    </div><div class="barSlot" title="M5 · сен 2026 · 0 тыс. ₸">
+      <div class="bar" style="height:3px"></div>
+      <span>5</span>
+    </div><div class="barSlot" title="M6 · окт 2026 · 4 821 тыс. ₸">
+      <div class="bar" style="height:12px"></div>
+      <span>6</span>
+    </div><div class="barSlot" title="M7 · ноя 2026 · 16 440 тыс. ₸">
+      <div class="bar" style="height:40px"></div>
+      <span>7</span>
+    </div><div class="barSlot" title="M8 · дек 2026 · 15 633 тыс. ₸">
+      <div class="bar" style="height:38px"></div>
+      <span>8</span>
+    </div><div class="barSlot" title="M9 · янв 2027 · 29 395 тыс. ₸">
+      <div class="bar" style="height:72px"></div>
+      <span>9</span>
+    </div><div class="barSlot" title="M10 · фев 2027 · 0 тыс. ₸">
+      <div class="bar" style="height:3px"></div>
+      <span>10</span>
+    </div><div class="barSlot" title="M11 · мар 2027 · 4 555 тыс. ₸">
+      <div class="bar" style="height:11px"></div>
+      <span>11</span>
+    </div><div class="barSlot" title="M12 · апр 2027 · 39 857 тыс. ₸">
+      <div class="bar" style="height:97px"></div>
+      <span>12</span>
+    </div><div class="barSlot" title="M13 · май 2027 · 0 тыс. ₸">
+      <div class="bar" style="height:3px"></div>
+      <span>13</span>
+    </div><div class="barSlot" title="M14 · июнь 2027 · 413 тыс. ₸">
+      <div class="bar" style="height:3px"></div>
+      <span>14</span>
+    </div><div class="barSlot" title="M15 · июль 2027 · 48 395 тыс. ₸">
+      <div class="bar" style="height:118px"></div>
+      <span>15</span>
+    </div><div class="barSlot" title="M16 · авг 2027 · 0 тыс. ₸">
+      <div class="bar" style="height:3px"></div>
+      <span>16</span>
+    </div><div class="barSlot" title="M17 · сен 2027 · 0 тыс. ₸">
+      <div class="bar" style="height:3px"></div>
+      <span>17</span>
+    </div><div class="barSlot" title="M18 · окт 2027 · 11 284 тыс. ₸">
+      <div class="bar" style="height:28px"></div>
+      <span>18</span>
+    </div><div class="barSlot" title="M19 · ноя 2027 · 0 тыс. ₸">
+      <div class="bar" style="height:3px"></div>
+      <span>19</span>
+    </div><div class="barSlot" title="M20 · дек 2027 · 0 тыс. ₸">
+      <div class="bar" style="height:3px"></div>
+      <span>20</span>
+    </div><div class="barSlot" title="M21 · янв 2028 · 0 тыс. ₸">
+      <div class="bar" style="height:3px"></div>
+      <span>21</span>
+    </div><div class="barSlot" title="M22 · фев 2028 · 3 165 тыс. ₸">
+      <div class="bar" style="height:8px"></div>
+      <span>22</span>
+    </div><div class="barSlot" title="M23 · мар 2028 · 0 тыс. ₸">
+      <div class="bar" style="height:3px"></div>
+      <span>23</span>
+    </div><div class="barSlot" title="M24 · апр 2028 · 0 тыс. ₸">
+      <div class="bar" style="height:3px"></div>
+      <span>24</span>
+    </div></div>
+        <div class="legend"><span><b>Коричневые столбцы</b> = сколько денег внести в месяц.</span><span>M1 = май 2026.</span></div>
+      </div>
+      <table>
+        <thead><tr><th>Месяц</th><th>Календарь</th><th>Транш</th></tr></thead>
+        <tbody><tr><td>M1</td><td>май 2026</td><td>6 329 тыс. ₸</td></tr><tr><td>M2</td><td>июнь 2026</td><td>6 198 тыс. ₸</td></tr><tr><td>M3</td><td>июль 2026</td><td>14 402 тыс. ₸</td></tr><tr><td>M4</td><td>авг 2026</td><td>20 687 тыс. ₸</td></tr><tr><td>M6</td><td>окт 2026</td><td>4 821 тыс. ₸</td></tr><tr><td>M7</td><td>ноя 2026</td><td>16 440 тыс. ₸</td></tr><tr><td>M8</td><td>дек 2026</td><td>15 633 тыс. ₸</td></tr><tr><td>M9</td><td>янв 2027</td><td>29 395 тыс. ₸</td></tr><tr><td>M11</td><td>мар 2027</td><td>4 555 тыс. ₸</td></tr><tr><td>M12</td><td>апр 2027</td><td>39 857 тыс. ₸</td></tr><tr><td>M14</td><td>июнь 2027</td><td>413 тыс. ₸</td></tr><tr><td>M15</td><td>июль 2027</td><td>48 395 тыс. ₸</td></tr><tr><td>M18</td><td>окт 2027</td><td>11 284 тыс. ₸</td></tr><tr><td>M22</td><td>фев 2028</td><td>3 165 тыс. ₸</td></tr></tbody>
+      </table>
+    </section>
+
+    <section id="growth">
+      <h2>Стратегия роста</h2>
+      <div class="panel">
+        <strong>План продаж, кг/месяц</strong>
+        <div class="chart" aria-label="План продаж"><div class="barSlot sales" title="M1 · 0 кг">
+      <div class="bar" style="height:3px"></div>
+      <span>1</span>
+    </div><div class="barSlot sales" title="M2 · 0 кг">
+      <div class="bar" style="height:3px"></div>
+      <span>2</span>
+    </div><div class="barSlot sales" title="M3 · 300 кг">
+      <div class="bar" style="height:3px"></div>
+      <span>3</span>
+    </div><div class="barSlot sales" title="M4 · 500 кг">
+      <div class="bar" style="height:6px"></div>
+      <span>4</span>
+    </div><div class="barSlot sales" title="M5 · 700 кг">
+      <div class="bar" style="height:8px"></div>
+      <span>5</span>
+    </div><div class="barSlot sales" title="M6 · 1 000 кг">
+      <div class="bar" style="height:11px"></div>
+      <span>6</span>
+    </div><div class="barSlot sales" title="M7 · 1 400 кг">
+      <div class="bar" style="height:15px"></div>
+      <span>7</span>
+    </div><div class="barSlot sales" title="M8 · 1 800 кг">
+      <div class="bar" style="height:20px"></div>
+      <span>8</span>
+    </div><div class="barSlot sales" title="M9 · 2 200 кг">
+      <div class="bar" style="height:24px"></div>
+      <span>9</span>
+    </div><div class="barSlot sales" title="M10 · 2 500 кг">
+      <div class="bar" style="height:28px"></div>
+      <span>10</span>
+    </div><div class="barSlot sales" title="M11 · 2 800 кг">
+      <div class="bar" style="height:31px"></div>
+      <span>11</span>
+    </div><div class="barSlot sales" title="M12 · 3 200 кг">
+      <div class="bar" style="height:35px"></div>
+      <span>12</span>
+    </div><div class="barSlot sales" title="M13 · 3 600 кг">
+      <div class="bar" style="height:40px"></div>
+      <span>13</span>
+    </div><div class="barSlot sales" title="M14 · 4 200 кг">
+      <div class="bar" style="height:46px"></div>
+      <span>14</span>
+    </div><div class="barSlot sales" title="M15 · 4 700 кг">
+      <div class="bar" style="height:52px"></div>
+      <span>15</span>
+    </div><div class="barSlot sales" title="M16 · 5 200 кг">
+      <div class="bar" style="height:57px"></div>
+      <span>16</span>
+    </div><div class="barSlot sales" title="M17 · 5 800 кг">
+      <div class="bar" style="height:64px"></div>
+      <span>17</span>
+    </div><div class="barSlot sales" title="M18 · 6 400 кг">
+      <div class="bar" style="height:70px"></div>
+      <span>18</span>
+    </div><div class="barSlot sales" title="M19 · 7 000 кг">
+      <div class="bar" style="height:77px"></div>
+      <span>19</span>
+    </div><div class="barSlot sales" title="M20 · 7 600 кг">
+      <div class="bar" style="height:84px"></div>
+      <span>20</span>
+    </div><div class="barSlot sales" title="M21 · 8 200 кг">
+      <div class="bar" style="height:90px"></div>
+      <span>21</span>
+    </div><div class="barSlot sales" title="M22 · 8 800 кг">
+      <div class="bar" style="height:97px"></div>
+      <span>22</span>
+    </div><div class="barSlot sales" title="M23 · 9 400 кг">
+      <div class="bar" style="height:103px"></div>
+      <span>23</span>
+    </div><div class="barSlot sales" title="M24 · 10 000 кг">
+      <div class="bar" style="height:110px"></div>
+      <span>24</span>
+    </div></div>
+        <div class="legend"><span><b>Зеленые столбцы</b> = кг продаж в месяц.</span><span>Цель к M24: 10 000 кг/мес.</span></div>
+      </div>
+      <div class="steps">
+        <div class="step"><strong>M1-M3 · Алматы, B-канал</strong><span>1 тонна: магазины у дома, кафе, рестораны, офисы, небольшие сети. Цель — доказать повторную покупку до сильного входа в Magnum.</span></div>
+        <div class="step"><strong>M4-M7 · Magnum Алматы</strong><span>5 тонн, 2-3 сильных SKU, 10-15 топовых филиалов. Цена выгодная, задача — полка, узнаваемость и данные sell-out.</span></div>
+        <div class="step"><strong>M8-M12 · Алматы масштаб</strong><span>Усилить торговых представителей, мерчандайзинг, B2B-маршруты, повторные поставки. Не расширять SKU быстрее оборота.</span></div>
+        <div class="step"><strong>M12-M16 · Астана</strong><span>Вход через локального представителя или 3PL/субдистрибьютора. Magnum Astana — только после KPI Алматы.</span></div>
+        <div class="step"><strong>M15-M18 · Шымкент</strong><span>Начать через субдистрибьютора, чтобы не сжигать фиксированные расходы до понятного объема.</span></div>
+        <div class="step"><strong>M18-M24 · Остальные города</strong><span>Переход к контейнерному ритму, если склад оборачивается до 60 дней и дебиторка Magnum не выходит за 60 дней.</span></div>
+      </div>
+      <h2>Закупки</h2>
+      <table>
+        <thead><tr><th>Заказ</th><th>Месяц</th><th>Объем</th></tr></thead>
+        <tbody><tr><td>O-01 Pilot B-channel</td><td>M1</td><td>1 000 кг</td></tr><tr><td>O-02 Magnum Алматы pilot</td><td>M3</td><td>5 000 кг</td></tr><tr><td>O-03 Алматы reorder</td><td>M6</td><td>5 000 кг</td></tr><tr><td>O-04 Алматы scale</td><td>M8</td><td>10 000 кг</td></tr><tr><td>O-05 Astana launch</td><td>M11</td><td>15 000 кг</td></tr><tr><td>O-06 Shymkent + reorder</td><td>M14</td><td>20 000 кг</td></tr><tr><td>O-07 Kazakhstan scale</td><td>M17</td><td>20 000 кг</td></tr><tr><td>O-08 National reorder</td><td>M19</td><td>15 000 кг</td></tr><tr><td>O-09 National reorder</td><td>M21</td><td>20 000 кг</td></tr></tbody>
+      </table>
+    </section>
+
+    <section id="company">
+      <h2>Какая нужна компания</h2>
+      <div class="panel callout">
+        <strong>Рекомендация: ТОО на общеустановленном режиме, плательщик НДС с первого дня.</strong>
+        <p>ИП для такого проекта слабый формат: импорт, НДС-зачет, Magnum, валютные платежи, склад, торговые представители и B2B-договоры лучше держать на ТОО.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><strong>1. ТОО / LLP</strong><span>БИН, устав, директор, юридический адрес, банковские счета KZT/USD. ТОО становится импортером товара.</span></div>
+        <div class="step"><strong>2. НДС и учет</strong><span>НДС 16%: импортный НДС платится на таможне и затем идет в зачет против исходящего НДС. Нужны ЭСФ, 1С и бухгалтер по ВЭД.</span></div>
+        <div class="step"><strong>3. Пошлины и таможня</strong><span>База модели: кофе жареный HS 0901 21, пошлина 8%, но не меньше 0,16 EUR/кг. Финальный код подтверждает брокер.</span></div>
+        <div class="step"><strong>4. Сертификация и маркировка</strong><span>Декларация/соответствие ЕАЭС, маркировка на русском и казахском, данные импортера, EAC, условия хранения.</span></div>
+        <div class="step"><strong>5. Договоры</strong><span>Поставщик Vietnam, брокер, форвардер, склад/3PL, Magnum, B2B-оферта, торговые представители, позже субдистрибьюторы.</span></div>
+      </div>
+      <div class="panel">
+        <strong>Базовые допущения модели</strong>
+        <p>Курс для бюджета: 500 ₸/$ при справочном NBK 463,4 ₸/$. НДС: 16%. FOB blend: $9,9/кг. Landed COGS для 5т: 6 033 ₸/кг без зачетного НДС.</p>
+      </div>
+    </section>
+
+    <section id="risks">
+      <h2>Что контролировать</h2>
+      <div class="risk"><strong>Дебиторка Magnum</strong><p>Если оплата уйдет с 60 до 90 дней, потребность в оборотке вырастет. В договоре нужны жесткие сроки и лимиты.</p></div>
+      <div class="risk"><strong>Склад и срок годности</strong><p>Нельзя гнаться за большими контейнерами без sell-out. Контроль: запас до 60 дней, FIFO, еженедельный отчет остатков.</p></div>
+      <div class="risk"><strong>FOB-цена</strong><p>В прайсе и рабочей таблице есть расхождения. База взята консервативно из supplier policy PDF; нижнюю цену использовать только после проформы.</p></div>
+      <div class="risk"><strong>НДС и пошлина</strong><p>Импортный НДС создает кассовый разрыв. Пошлину и HS-код нужно подтвердить брокером до первого платежа поставщику.</p></div>
+      <div class="risk"><strong>Слишком много SKU</strong><p>Первые 6 месяцев лучше держать 5 SKU. Premium/дубли SKU запускать только после понятной оборачиваемости.</p></div>
+
+      <h2>Источники</h2>
+      <div class="source">Письмо поставщика и прайс: локальные файлы из вложения, MOQ 1000 кг, 50/50 T/T, production lead time 20-30 дней.</div>
+      <div class="source"><a href="https://www.gov.kz/memleket/entities/kgd-vko/press/article/details/216633">KGD/gov.kz</a> · НДС 16% с 2026 года.</div>
+      <div class="source"><a href="https://egov.kz/cms/en/articles/article_mci_2012">eGov.kz</a> · МРП 2026: 4 325 ₸.</div>
+      <div class="source"><a href="https://nationalbank.kz/en/exchangerates/ezhednevnye-oficialnye-rynochnye-kursy-valyut">National Bank of Kazakhstan</a> · справочный курс USD/KZT.</div>
+      <div class="source"><a href="https://eec.eaeunion.org/upload/files/catr/ett/ru.09_2022_25.04.2022.pdf">ЕАЭС ЕТТ</a> · ставка по кофе 0901 21: 8%, минимум 0,16 EUR/кг.</div>
+    </section>
+
+    <footer>
+      Модель является управленческой: перед подписанием договоров финальные ставки, HS-код, сертификаты и налоговые детали должен подтвердить брокер/бухгалтер/юрист. Обновлено: 09.05.2026, 16:21:18.
+    </footer>
+  </main>
+</body>
+</html>
